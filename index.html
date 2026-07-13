@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>СЖАТИЕ — инструмент сжатия изображений</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0F1428;
+    --surface:#1B2140;
+    --surface-2:#242B4F;
+    --border:#2E355C;
+    --text:#EDEAE2;
+    --muted:#8890A6;
+    --amber:#E8A33D;
+    --amber-dim:#4A3A22;
+    --green:#6FCF97;
+    --green-dim:#1F3A2C;
+    --red:#E37065;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(232,163,61,0.10), transparent),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(111,207,151,0.06), transparent),
+      var(--ink);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:0 0 80px;
+  }
+  a{color:inherit;}
+
+  /* ---------- Header / Hero ---------- */
+  header{
+    max-width:1080px;
+    margin:0 auto;
+    padding:56px 24px 32px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--amber);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px;
+    height:1px;
+    background:var(--amber);
+    display:inline-block;
+  }
+  h1{
+    font-family:'Bebas Neue',sans-serif;
+    font-weight:400;
+    font-size:clamp(48px,9vw,104px);
+    line-height:0.92;
+    letter-spacing:0.01em;
+    margin:0 0 18px;
+    text-transform:uppercase;
+  }
+  h1 .squeeze{
+    display:inline-block;
+    letter-spacing:-0.045em;
+    color:var(--amber);
+  }
+  header p.lead{
+    max-width:560px;
+    color:var(--muted);
+    font-size:16px;
+    line-height:1.6;
+    margin:0;
+  }
+
+  /* ---------- Layout ---------- */
+  main{
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 24px;
+    display:flex;
+    flex-direction:column;
+    gap:28px;
+  }
+
+  /* ---------- Dropzone ---------- */
+  .dropzone{
+    border:1.5px dashed var(--border);
+    border-radius:4px;
+    background:var(--surface);
+    padding:52px 24px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .18s ease, background .18s ease;
+    position:relative;
+  }
+  .dropzone:hover, .dropzone.drag{
+    border-color:var(--amber);
+    background:var(--surface-2);
+  }
+  .dropzone input{display:none;}
+  .dropzone .dz-title{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:28px;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .dropzone .dz-sub{
+    color:var(--muted);
+    font-size:14px;
+  }
+  .dropzone .dz-sub strong{color:var(--amber);font-weight:600;}
+
+  /* ---------- Controls bar ---------- */
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:24px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding:18px 22px;
+  }
+  .controls .quality-block{
+    flex:1;
+    min-width:220px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .controls label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+  input[type=range]{
+    -webkit-appearance:none;
+    flex:1;
+    height:2px;
+    background:var(--border);
+    border-radius:2px;
+    outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:16px;height:16px;
+    border-radius:50%;
+    background:var(--amber);
+    cursor:pointer;
+    border:2px solid var(--ink);
+    box-shadow:0 0 0 1px var(--amber);
+  }
+  #qualityVal{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px;
+    color:var(--amber);
+    width:40px;
+    text-align:right;
+  }
+  .btn{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    border:1px solid var(--border);
+    background:transparent;
+    color:var(--text);
+    padding:11px 18px;
+    border-radius:3px;
+    cursor:pointer;
+    transition:all .15s ease;
+    white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--amber);color:var(--amber);}
+  .btn:disabled{opacity:0.35;cursor:not-allowed;border-color:var(--border)!important;color:var(--text)!important;}
+  .btn-primary{
+    background:var(--amber);
+    border-color:var(--amber);
+    color:#1A1305;
+    font-weight:600;
+  }
+  .btn-primary:hover{
+    background:#F2B85B;
+    color:#1A1305;
+    border-color:#F2B85B;
+  }
+
+  /* ---------- Summary strip ---------- */
+  .summary{
+    display:none;
+    grid-template-columns:repeat(3,1fr);
+    gap:1px;
+    background:var(--border);
+    border:1px solid var(--border);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .summary.show{display:grid;}
+  .summary .cell{
+    background:var(--surface);
+    padding:18px 20px;
+  }
+  .summary .cell .k{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  .summary .cell .v{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:24px;
+    font-weight:600;
+  }
+  .summary .cell.saved .v{color:var(--green);}
+
+  /* ---------- File list ---------- */
+  .filelist{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .file-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding:16px 18px;
+    display:grid;
+    grid-template-columns:56px 1fr auto;
+    gap:16px;
+    align-items:center;
+  }
+  .file-card .thumb{
+    width:56px;height:56px;
+    border-radius:3px;
+    object-fit:cover;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+  }
+  .file-card .info{min-width:0;}
+  .file-card .name{
+    font-size:14px;
+    font-weight:500;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    margin-bottom:8px;
+  }
+  .file-card .meta{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .file-card .meta .arrow{color:var(--border);}
+  .file-card .meta .after{color:var(--text);}
+  .file-card .meta .pct{
+    color:var(--green);
+    font-weight:600;
+  }
+  .file-card .meta .pct.pending{color:var(--muted);font-weight:400;}
+
+  /* squeeze bar — signature element */
+  .squeezebar{
+    margin-top:9px;
+    height:4px;
+    width:100%;
+    background:var(--surface-2);
+    border-radius:2px;
+    overflow:hidden;
+  }
+  .squeezebar .fill{
+    height:100%;
+    width:100%;
+    background:linear-gradient(90deg, var(--amber), var(--green));
+    transition:width .6s cubic-bezier(.65,0,.35,1);
+  }
+
+  .file-card .actions{
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .status-dot{
+    width:7px;height:7px;
+    border-radius:50%;
+    background:var(--border);
+    flex-shrink:0;
+  }
+  .status-dot.busy{background:var(--amber);animation:pulse 1s infinite ease-in-out;}
+  .status-dot.done{background:var(--green);}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+  .icon-btn{
+    width:32px;height:32px;
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--border);
+    border-radius:3px;
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .icon-btn:hover{border-color:var(--amber);color:var(--amber);}
+  .icon-btn:disabled{opacity:.3;cursor:not-allowed;}
+
+  footer{
+    max-width:1080px;
+    margin:48px auto 0;
+    padding:20px 24px 0;
+    border-top:1px solid var(--border);
+    color:var(--muted);
+    font-size:12px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+
+  @media (max-width:560px){
+    .file-card{grid-template-columns:44px 1fr;}
+    .file-card .actions{grid-column:1/-1;justify-content:flex-end;}
+    .summary{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">работает в браузере · не загружается на сервер</div>
+  <h1>СЖАТЬ<br><span class="squeeze">ФОТО</span></h1>
+  <p class="lead">Выберите изображения на компьютере, настройте качество и сожмите их, а затем сразу скачайте. Все вычисления происходят прямо на этой странице, на вашем устройстве.</p>
+</header>
+
+<main>
+
+  <label class="dropzone" id="dropzone">
+    <input type="file" id="fileInput" accept="image/*" multiple>
+    <div class="dz-title">Перетащите изображения сюда</div>
+    <div class="dz-sub">или <strong>нажмите, чтобы выбрать</strong> — JPG, PNG, WebP</div>
+  </label>
+
+  <div class="controls">
+    <div class="quality-block">
+      <label for="quality">Качество</label>
+      <input type="range" id="quality" min="0.1" max="0.95" step="0.05" value="0.6">
+      <span id="qualityVal">60%</span>
+    </div>
+    <button class="btn btn-primary" id="compressAllBtn" disabled>Сжать всё</button>
+    <button class="btn" id="downloadAllBtn" disabled>Скачать всё (.zip)</button>
+    <button class="btn" id="clearBtn" disabled>Очистить</button>
+  </div>
+
+  <div class="summary" id="summary">
+    <div class="cell">
+      <div class="k">Исходный размер</div>
+      <div class="v" id="sumOriginal">0 KB</div>
+    </div>
+    <div class="cell">
+      <div class="k">Размер после сжатия</div>
+      <div class="v" id="sumCompressed">0 KB</div>
+    </div>
+    <div class="cell saved">
+      <div class="k">Экономия</div>
+      <div class="v" id="sumSaved">0%</div>
+    </div>
+  </div>
+
+  <div class="filelist" id="filelist"></div>
+
+</main>
+
+<footer>
+  Сделано с помощью browser-image-compression · файлы никуда не отправляются
+</footer>
+
+<script src="https://unpkg.com/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
+<script src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+(function(){
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const filelist = document.getElementById('filelist');
+  const qualitySlider = document.getElementById('quality');
+  const qualityVal = document.getElementById('qualityVal');
+  const compressAllBtn = document.getElementById('compressAllBtn');
+  const downloadAllBtn = document.getElementById('downloadAllBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const summary = document.getElementById('summary');
+  const sumOriginal = document.getElementById('sumOriginal');
+  const sumCompressed = document.getElementById('sumCompressed');
+  const sumSaved = document.getElementById('sumSaved');
+
+  let items = []; // {id, file, originalSize, compressedBlob, compressedSize, status, url}
+  let idCounter = 0;
+
+  qualitySlider.addEventListener('input', () => {
+    qualityVal.textContent = Math.round(qualitySlider.value * 100) + '%';
+  });
+
+  dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+  dropzone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropzone.classList.remove('drag');
+    handleFiles(e.dataTransfer.files);
+  });
+  fileInput.addEventListener('change', e => {
+    handleFiles(e.target.files);
+    fileInput.value = '';
+  });
+
+  function handleFiles(fileListRaw){
+    const files = Array.from(fileListRaw).filter(f => f.type.startsWith('image/'));
+    if(!files.length) return;
+    files.forEach(file => {
+      const id = 'f' + (idCounter++);
+      const item = { id, file, originalSize: file.size, compressedBlob: null, compressedSize: null, status: 'idle', url: URL.createObjectURL(file) };
+      items.push(item);
+      renderCard(item);
+    });
+    updateButtons();
+  }
+
+  function renderCard(item){
+    const card = document.createElement('div');
+    card.className = 'file-card';
+    card.id = 'card-' + item.id;
+    card.innerHTML = `
+      <img class="thumb" src="${item.url}" alt="">
+      <div class="info">
+        <div class="name">${escapeHtml(item.file.name)}</div>
+        <div class="meta">
+          <span class="status-dot" id="dot-${item.id}"></span>
+          <span id="before-${item.id}">${formatSize(item.originalSize)}</span>
+          <span class="arrow" id="arrow-${item.id}" style="display:none">→</span>
+          <span class="after" id="after-${item.id}"></span>
+          <span class="pct pending" id="pct-${item.id}">ожидает сжатия</span>
+        </div>
+        <div class="squeezebar"><div class="fill" id="fill-${item.id}"></div></div>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" id="dl-${item.id}" disabled title="Скачать">↓</button>
+        <button class="icon-btn" id="rm-${item.id}" title="Удалить">✕</button>
+      </div>
+    `;
+    filelist.appendChild(card);
+    document.getElementById('rm-' + item.id).addEventListener('click', () => removeItem(item.id));
+    document.getElementById('dl-' + item.id).addEventListener('click', () => downloadItem(item.id));
+  }
+
+  function removeItem(id){
+    items = items.filter(i => i.id !== id);
+    const card = document.getElementById('card-' + id);
+    if(card) card.remove();
+    updateButtons();
+    updateSummary();
+  }
+
+  clearBtn.addEventListener('click', () => {
+    items = [];
+    filelist.innerHTML = '';
+    updateButtons();
+    updateSummary();
+  });
+
+  async function compressItem(item){
+    const dot = document.getElementById('dot-' + item.id);
+    const pct = document.getElementById('pct-' + item.id);
+    const dlBtn = document.getElementById('dl-' + item.id);
+    dot.className = 'status-dot busy';
+    pct.textContent = 'сжимается…';
+    pct.classList.add('pending');
+    try{
+      const options = {
+        maxSizeMB: 10,
+        useWebWorker: true,
+        initialQuality: parseFloat(qualitySlider.value),
+        maxWidthOrHeight: 4096
+      };
+      const compressedBlob = await imageCompression(item.file, options);
+      item.compressedBlob = compressedBlob;
+      item.compressedSize = compressedBlob.size;
+      item.status = 'done';
+
+      const savedPct = Math.max(0, Math.round((1 - item.compressedSize / item.originalSize) * 100));
+      document.getElementById('arrow-' + item.id).style.display = 'inline';
+      document.getElementById('after-' + item.id).textContent = formatSize(item.compressedSize);
+      pct.textContent = savedPct + '% сэкономлено';
+      pct.classList.remove('pending');
+      dot.className = 'status-dot done';
+      dlBtn.disabled = false;
+
+      const fill = document.getElementById('fill-' + item.id);
+      const ratio = Math.min(100, Math.max(4, (item.compressedSize / item.originalSize) * 100));
+      requestAnimationFrame(() => { fill.style.width = ratio + '%'; });
+    }catch(err){
+      pct.textContent = 'произошла ошибка';
+      dot.className = 'status-dot';
+      console.error(err);
+    }
+    updateSummary();
+    updateButtons();
+  }
+
+  compressAllBtn.addEventListener('click', async () => {
+    compressAllBtn.disabled = true;
+    compressAllBtn.textContent = 'Сжимается…';
+    for(const item of items){
+      if(item.status !== 'done') await compressItem(item);
+    }
+    compressAllBtn.textContent = 'Сжать всё';
+    updateButtons();
+  });
+
+  function downloadItem(id){
+    const item = items.find(i => i.id === id);
+    if(!item || !item.compressedBlob) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(item.compressedBlob);
+    a.download = renameCompressed(item.file.name);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  downloadAllBtn.addEventListener('click', async () => {
+    const done = items.filter(i => i.status === 'done' && i.compressedBlob);
+    if(!done.length) return;
+    downloadAllBtn.disabled = true;
+    downloadAllBtn.textContent = 'Подготовка…';
+    const zip = new JSZip();
+    for(const item of done){
+      zip.file(renameCompressed(item.file.name), item.compressedBlob);
+    }
+    const blob = await zip.generateAsync({type:'blob'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'сжатые-изображения.zip';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    downloadAllBtn.textContent = 'Скачать всё (.zip)';
+    updateButtons();
+  });
+
+  function renameCompressed(name){
+    const dot = name.lastIndexOf('.');
+    if(dot === -1) return name + '-сжато';
+    return name.slice(0, dot) + '-сжато' + name.slice(dot);
+  }
+
+  function updateButtons(){
+    const hasItems = items.length > 0;
+    const hasDone = items.some(i => i.status === 'done');
+    compressAllBtn.disabled = !hasItems;
+    clearBtn.disabled = !hasItems;
+    downloadAllBtn.disabled = !hasDone;
+  }
+
+  function updateSummary(){
+    const done = items.filter(i => i.status === 'done');
+    if(!done.length){ summary.classList.remove('show'); return; }
+    const orig = done.reduce((s,i) => s + i.originalSize, 0);
+    const comp = done.reduce((s,i) => s + i.compressedSize, 0);
+    const savedPct = orig > 0 ? Math.round((1 - comp/orig) * 100) : 0;
+    sumOriginal.textContent = formatSize(orig);
+    sumCompressed.textContent = formatSize(comp);
+    sumSaved.textContent = savedPct + '%';
+    summary.classList.add('show');
+  }
+
+  function formatSize(bytes){
+    if(bytes < 1024) return bytes + ' B';
+    if(bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+    return (bytes/(1024*1024)).toFixed(2) + ' MB';
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+})();
+</script>
+
+</body>
+</html>
